@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حساب و کتاب مغازه</title>
+  <style>
+    :root {
+      --bg: #f6f4f9;
+      --card: #ffffff;
+      --primary: #6d28d9;
+      --income: #15803d;
+      --income-bg: #dcfce7;
+      --expense: #b91c1c;
+      --expense-bg: #fee2e2;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Tahoma", "Vazirmatn", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .top {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .top h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+    }
+
+    .stat strong {
+      font-size: 1rem;
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 13px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .mode-btn.income.active {
+      border-color: var(--income);
+      background: var(--income-bg);
+      color: var(--income);
+    }
+
+    .mode-btn.expense.active {
+      border-color: var(--expense);
+      background: var(--expense-bg);
+      color: var(--expense);
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #fff;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .row-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .row-bar select,
+    .row-bar button {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fafafa;
+    }
+
+    .item.in { border-right: 4px solid var(--income); }
+    .item.ex { border-right: 4px solid var(--expense); }
+
+    .item-title { font-weight: bold; font-size: 0.98rem; }
+    .item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      border: none;
+      background: var(--expense-bg);
+      color: var(--expense);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 8px;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <h1>حساب و کتاب مغازه</h1>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <small>فروش ماه</small>
+        <strong id="sumIn" style="color: var(--income);">0</strong>
+      </div>
+      <div class="stat">
+        <small>هزینه ماه</small>
+        <strong id="sumEx" style="color: var(--expense);">0</strong>
+      </div>
+      <div class="stat">
+        <small>سود خالص</small>
+        <strong id="sumNet" style="color: var(--primary);">0</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="mode-btns">
+        <button type="button" id="btnIn" class="mode-btn income active" onclick="setMode('income')">+ فروش</button>
+        <button type="button" id="btnEx" class="mode-btn expense" onclick="setMode('expense')">− هزینه</button>
+      </div>
+
+      <form id="form">
+        <div class="field">
+          <label for="amount">مبلغ (تومان)</label>
+          <input type="number" id="amount" inputmode="numeric" placeholder="مثلاً 1500000" min="1" required />
+        </div>
+        <div class="field">
+          <label for="category">دسته</label>
+          <select id="category"></select>
+        </div>
+        <div class="field">
+          <label for="note">توضیح کوتاه (اختیاری)</label>
+          <input type="text" id="note" placeholder="مثلاً مانتو، اجاره، خرید جنس..." />
+        </div>
+        <div class="field">
+          <label for="date">تاریخ</label>
+          <input type="date" id="date" required />
+        </div>
+        <button type="submit" class="save-btn">ثبت</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="row-bar">
+        <select id="monthFilter" onchange="render()"></select>
+        <select id="typeFilter" onchange="render()">
+          <option value="all">همه</option>
+          <option value="income">فقط فروش</option>
+          <option value="expense">فقط هزینه</option>
+        </select>
+        <button type="button" onclick="exportCsv()">اکسل</button>
+      </div>
+      <ul id="list" class="list"></ul>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "shop_simple_v2";
+    const CATS = {
+      income: ["فروش مغازه", "فروش آنلاین", "عمده", "سایر"],
+      expense: ["خرید جنس", "اجاره", "قبوض", "حقوق", "پیک/بسته‌بندی", "سایر"]
+    };
+
+    let mode = "income";
+    let items = [];
+    try {
+      items = JSON.parse(localStorage.getItem(KEY) || "[]");
+    } catch (e) {
+      items = [];
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("date").value = today;
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("btnIn").classList.toggle("active", m === "income");
+      document.getElementById("btnEx").classList.toggle("active", m === "expense");
+      const sel = document.getElementById("category");
+      sel.innerHTML = CATS[m].map((c) => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    function fmt(n) {
+      return Number(n).toLocaleString("fa-IR");
+    }
+
+    function fillMonths() {
+      const set = new Set(items.map((i) => i.date.slice(0, 7)));
+      set.add(today.slice(0, 7));
+      const months = Array.from(set).sort().reverse();
+      const sel = document.getElementById("monthFilter");
+      const prev = sel.value;
+      sel.innerHTML = months.map((m) => `<option value="${m}">${m}</option>`).join("");
+      sel.value = months.includes(prev) ? prev : today.slice(0, 7);
+    }
+
+    document.getElementById("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("amount").value);
+      const category = document.getElementById("category").value;
+      const note = document.getElementById("note").value.trim() || category;
+      const date = document.getElementById("date").value;
+      if (!amount || amount <= 0 || !date) return;
+
+      items.unshift({ id: Date.now(), mode, amount, category, note, date });
+      try {
+        localStorage.setItem(KEY, JSON.stringify(items));
+      } catch (err) {}
+
+      document.getElementById("amount").value = "";
+      document.getElementById("note").value = "";
+      fillMonths();
+      document.getElementById("monthFilter").value = date.slice(0, 7);
+      render();
+    });
+
+    function removeItem(id) {
+      if (!confirm("حذف شود؟")) return;
+      items = items.filter((i) => i.id !== id);
+      try {
+        localStorage.setItem(KEY, JSON.stringify(items));
+      } catch (err) {}
+      fillMonths();
+      render();
+    }
+
+    function render() {
+      const m = document.getElementById("monthFilter").value;
+      const t = document.getElementById("typeFilter").value;
+      const monthItems = items.filter((i) => i.date.startsWith(m));
+
+      const sumIn = monthItems.filter((i) => i.mode === "income").reduce((a, b) => a + b.amount, 0);
+      const sumEx = monthItems.filter((i) => i.mode === "expense").reduce((a, b) => a + b.amount, 0);
+      const net = sumIn - sumEx;
+
+      document.getElementById("sumIn").textContent = fmt(sumIn);
+      document.getElementById("sumEx").textContent = fmt(sumEx);
+      const netEl = document.getElementById("sumNet");
+      netEl.textContent = (net < 0 ? "−" : "") + fmt(Math.abs(net));
+      netEl.style.color = net < 0 ? "var(--expense)" : "var(--primary)";
+
+      const shown = monthItems.filter((i) => t === "all" || i.mode === t);
+      const list = document.getElementById("list");
+      if (!shown.length) {
+        list.innerHTML = '<div class="empty">موردی ثبت نشده است.</div>';
+        return;
+      }
+
+      list.innerHTML = shown.map((i) => `
+        <li class="item ${i.mode === "income" ? "in" : "ex"}">
+          <div>
+            <div class="item-title">${i.note}</div>
+            <div class="item-sub">${i.category} • ${i.date}</div>
+          </div>
+          <div class="item-right">
+            <strong style="color:${i.mode === "income" ? "var(--income)" : "var(--expense)"}">
+              ${i.mode === "income" ? "+" : "−"}${fmt(i.amount)}
+            </strong>
+            <button class="del-btn" onclick="removeItem(${i.id})">حذف</button>
+          </div>
+        </li>
+      `).join("");
+    }
+
+    function exportCsv() {
+      const m = document.getElementById("monthFilter").value;
+      const rows = [["تاریخ", "نوع", "دسته", "توضیح", "مبلغ"]];
+      items.filter((i) => i.date.startsWith(m)).forEach((i) => {
+        rows.push([i.date, i.mode === "income" ? "فروش" : "هزینه", i.category, i.note, i.amount]);
+      });
+      const csv = "﻿" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hesab-${m}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    setMode("income");
+    fillMonths();
+    render();
+  </script>
+</body>
+</html>
